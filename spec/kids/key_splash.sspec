@@ -39,11 +39,14 @@ assert heard.(chimes.last_file), "played (the suite writes it down, so nothing i
 assert ivar.(:@bits).any? { |bit| bit.motion == :spark }, "sparks fly out of it"
 
 # the very last frame of its fade is invisible, never a black flash (a see-through stroke prints nothing)
+# (the sparks and drops of paint it threw fly at random, and one can be right there: hidden meanwhile)
+flying = ivar.(:@bits).map(&:art).each(&:hide)
 b.fading = b.age - FADE
 app.send(:grow, b, 0.0)
 pixel = pixel_at(b.x, b.y - 36)
 assert pixel.first(3).sum > 500, "faded away to the sky, not to black: #{pixel.inspect}"
 b.fading = nil
+flying.each(&:show)
 
 # a number brings that many stars, one at a time, to count
 press_key "4"
