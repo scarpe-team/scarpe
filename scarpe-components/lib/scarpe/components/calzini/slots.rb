@@ -88,6 +88,13 @@ module Scarpe::Components::Calzini
     # (like Border drawables) anchor to their parent slot, not the window.
     styles[:position] = "relative" unless styles[:position]
 
+    # `position` alone (without an explicit z-index) does not establish a
+    # stacking context, so a Background child's negative z-index (see
+    # background_drawable_style) would otherwise compare against elements
+    # *outside* this slot entirely -- sinking behind unrelated earlier
+    # content in the page instead of just behind this slot's own siblings.
+    styles[:isolation] = "isolate"
+
     styles
   end
 
@@ -125,9 +132,9 @@ module Scarpe::Components::Calzini
       { "border-image": "linear-gradient(45deg, #{bc.first}, #{bc.last})" }
     when ->(value) { value.respond_to?(:angle) }
       # Gradient object with angle support
-      { "border-image": "linear-gradient(#{bc.angle}deg, #{bc.first}, #{bc.last})" }
+      { "border-image": "linear-gradient(#{css_gradient_angle(bc.angle)}deg, #{bc.first}, #{bc.last})" }
     when Array
-      { "border-color": "rgba(#{bc.join(", ")})" }
+      { "border-color": rgba_css(bc) }
     else
       { "border-color": bc }
     end
@@ -144,12 +151,12 @@ module Scarpe::Components::Calzini
 
     color = case bc
     when Array
-      "rgba(#{bc.join(", ")})"
+      rgba_css(bc)
     when Range
       "linear-gradient(45deg, #{bc.first}, #{bc.last})"
     when ->(value) { value.respond_to?(:angle) }
       # Gradient object with angle support
-      "linear-gradient(#{bc.angle}deg, #{bc.first}, #{bc.last})"
+      "linear-gradient(#{css_gradient_angle(bc.angle)}deg, #{bc.first}, #{bc.last})"
     when ->(value) { File.exist?(value) }
       "url(data:image/png;base64,#{encode_file_to_base64(bc)})"
     when ->(value) { valid_url?(value) }

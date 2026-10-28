@@ -18,6 +18,12 @@ module Scarpe::Components::Calzini
       left: 0,
       'box-sizing': 'border-box',
       'pointer-events': 'none', # Allow clicks to pass through to elements below
+      # A slot's Background drawables render as siblings placed after the
+      # slot's own content div, not nested inside it (see stack/flow
+      # rendering), so without an explicit stacking order they paint over
+      # that content instead of behind it -- same concern mask_style
+      # already handles for the same reason.
+      'z-index': -1,
     }
 
     # Handle fill color - could be a solid color, gradient range, or RGBA array
@@ -29,10 +35,10 @@ module Scarpe::Components::Calzini
       { "background": "linear-gradient(45deg, #{fill.first}, #{fill.last})" }
     when ->(value) { value.respond_to?(:angle) }
       # Gradient object with angle support
-      { "background": "linear-gradient(#{fill.angle}deg, #{fill.first}, #{fill.last})" }
+      { "background": "linear-gradient(#{css_gradient_angle(fill.angle)}deg, #{fill.first}, #{fill.last})" }
     when Array
       # RGBA array
-      { "background-color": "rgba(#{fill.join(", ")})" }
+      { "background-color": rgba_css(fill) }
     else
       # Simple color string
       { "background-color": fill }
