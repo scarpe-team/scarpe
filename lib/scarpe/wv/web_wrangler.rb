@@ -148,7 +148,7 @@ module Scarpe::Webview
     # @param name [String] the Javascript name for the new function
     # @yield The Ruby block to be invoked when JS calls the function
     def bind(name, &block)
-      raise Scarpe::JSBindingError, "App is running, javascript binding no longer works because it uses WebView init!" if @is_running
+      raise Scarpe::Errors::JSBindingError, "App is running, javascript binding no longer works because it uses WebView init!" if @is_running
 
       @webview.bind(name, &block)
     end
@@ -159,7 +159,7 @@ module Scarpe::Webview
     # @param name [String] the Javascript name for the init function
     # @yield The Ruby block to be invoked when Webview runs
     def init_code(name, &block)
-      raise Scarpe::JSInitError, "App is running, javascript init no longer works!" if @is_running
+      raise Scarpe::Errors::JSInitError, "App is running, javascript init no longer works!" if @is_running
 
       # Save a reference to the init string so that it doesn't get GC'd
       code_str = "#{name}();"
@@ -247,7 +247,7 @@ module Scarpe::Webview
     # @param code [String] the Javascript code to attempt to execute
     # @return [void]
     def js_eventually(code)
-      raise Scarpe::WebWranglerNotRunningError, "WebWrangler isn't running, eval doesn't work!" unless @is_running
+      raise Scarpe::Errors::WebWranglerNotRunningError, "WebWrangler isn't running, eval doesn't work!" unless @is_running
 
       @log.warn "Deprecated: please do NOT use js_eventually, it's basically never what you want!" unless ENV["CI"]
 
@@ -278,7 +278,7 @@ module Scarpe::Webview
     # @param wait_for [Array<Scarpe::Promise>] promises that must complete successfully before this JS is scheduled
     def eval_js_async(code, timeout: EVAL_DEFAULT_TIMEOUT, wait_for: [])
       unless @is_running
-        raise Scarpe::WebWranglerNotRunningError, "WebWrangler isn't running, so evaluating JS won't work!"
+        raise Scarpe::Errors::WebWranglerNotRunningError, "WebWrangler isn't running, so evaluating JS won't work!"
       end
 
       this_eval_serial = @eval_counter
@@ -354,7 +354,7 @@ module Scarpe::Webview
     def receive_eval_result(r_type, id, val)
       entry = @pending_evals.delete(id)
       unless entry
-        raise Scarpe::NonexistentEvalResultError, "Received an eval result for a nonexistent ID #{id.inspect}!"
+        raise Scarpe::Errors::NonexistentEvalResultError, "Received an eval result for a nonexistent ID #{id.inspect}!"
       end
 
       @log.debug("Got JS value: #{r_type} / #{id} / #{val.inspect}")
@@ -365,13 +365,13 @@ module Scarpe::Webview
       when "success"
         promise.fulfilled!(val)
       when "error"
-        promise.rejected! Scarpe::JSRuntimeError.new(
+        promise.rejected! Scarpe::Errors::JSRuntimeError.new(
           msg: "JS runtime error: #{val.inspect}!",
           code: entry[:code],
           ret_value: val,
         )
       else
-        promise.rejected! Scarpe::JSInternalError.new(
+        promise.rejected! Scarpe::Errors::JSInternalError.new(
           msg: "JS eval internal error! r_type: #{r_type.inspect}",
           code: entry[:code],
           ret_value: val,
@@ -407,7 +407,7 @@ module Scarpe::Webview
       timed_out_ids.each do |id|
         @log.error "Timing out JS eval! #{@pending_evals[id][:code]}"
         entry = @pending_evals.delete(id)
-        err = Scarpe::JSTimeoutError.new(msg: "JS timeout error!", code: entry[:code], ret_value: nil)
+        err = Scarpe::Errors::JSTimeoutError.new(msg: "JS timeout error!", code: entry[:code], ret_value: nil)
         entry[:promise].rejected!(err)
       end
     end
@@ -431,7 +431,7 @@ module Scarpe::Webview
       @webview.set_title(@title)
       @webview.set_size(@width, @height, hint)
       unless @empty_page
-        raise Scarpe::EmptyPageNotSetError, "No empty page markup was set!"
+        raise Scarpe::Errors::EmptyPageNotSetError, "No empty page markup was set!"
       end
 
       @webview.navigate("data:text/html, #{URI.encode_www_form_component(@empty_page)}")
@@ -753,7 +753,7 @@ class Scarpe::Webview::WebWrangler
         @log.error "Could not complete JS redraw! #{promise.reason.full_message}"
         @log.debug("REDRAW FULLY UP TO DATE BUT JS FAILED") if fully_updated?
 
-        raise Scarpe::JSRedrawError, "JS Redraw failed! Bailing!"
+        raise Scarpe::Errors::JSRedrawError, "JS Redraw failed! Bailing!"
 
         # Later we should figure out how to handle this. Clear the promises and queues and request another redraw?
       end
@@ -813,7 +813,7 @@ class Scarpe::Webview::WebWrangler
     # @param html_id [String] the HTML ID for the DOM element
     def initialize(html_id: nil, selector: nil, multi: false)
       @webwrangler = ::Scarpe::Webview::DisplayService.instance.wrangler
-      raise Scarpe::MissingWranglerError, "Can't get WebWrangler!" unless @webwrangler
+      raise Scarpe::Errors::MissingWranglerError, "Can't get WebWrangler!" unless @webwrangler
 
       if html_id && !selector
         @selector = "document.getElementById('" + html_id + "')"

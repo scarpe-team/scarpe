@@ -46,7 +46,7 @@ module Scarpe
         if event_name == "run"
           run_event_loop
         end
-      rescue Scarpe::AppShutdownError
+      rescue Scarpe::Errors::AppShutdownError
         @shutdown = true
         @log.info("Attempting to shut down...")
         self.destroy
@@ -59,7 +59,7 @@ module Scarpe
         respond_to_datagram while ready_to_read?
         sleep 0.1
       end
-    rescue Scarpe::AppShutdownError
+    rescue Scarpe::Errors::AppShutdownError
       @shutdown = true
       @log.info("Attempting to shut down...")
       self.destroy

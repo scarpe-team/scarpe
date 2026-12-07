@@ -69,7 +69,7 @@ module Scarpe::Webview
           sweep_flag = end_angle > start_angle ? 0 : 1
           current_path += "M #{x1} #{y1} A #{rx} #{ry} 0 #{large_arc} #{sweep_flag} #{x2} #{y2} "
         else
-          raise Scarpe::UnknownShapeCommandError, "Unknown shape command! #{cmd.inspect}"
+          raise Scarpe::Errors::UnknownShapeCommandError, "Unknown shape command! #{cmd.inspect}"
         end
       end
 

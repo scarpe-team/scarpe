@@ -43,7 +43,7 @@ module Scarpe
             when ::Scarpe::Promise
               fiber_data[:promise] = result
             else
-              raise Scarpe::UnexpectedFiberTransferError, "Unexpected object returned from Fiber#transfer for still-living Fiber! #{result.inspect}"
+              raise Scarpe::Errors::UnexpectedFiberTransferError, "Unexpected object returned from Fiber#transfer for still-living Fiber! #{result.inspect}"
             end
           end
 
@@ -141,7 +141,7 @@ module Scarpe
     end
 
     def on_event(event, &block)
-      raise Scarpe::UnknownEventTypeError, "Unknown event type: #{event.inspect}!" unless EVENT_TYPES.include?(event)
+      raise Scarpe::Errors::UnknownEventTypeError, "Unknown event type: #{event.inspect}!" unless EVENT_TYPES.include?(event)
       return if @shutdown
 
       @waiting_fibers << { promise: event_promise(event), fiber: cc_fiber(&block), on_event: event, block: }
@@ -156,7 +156,7 @@ module Scarpe
     end
 
     def wait(promise)
-      raise(Scarpe::InvalidPromiseError, "Must supply a promise to wait!") unless promise.is_a?(::Scarpe::Promise)
+      raise(Scarpe::Errors::InvalidPromiseError, "Must supply a promise to wait!") unless promise.is_a?(::Scarpe::Promise)
 
       # Wait until this promise is complete before running again
       @manager_fiber.transfer(promise)

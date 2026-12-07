@@ -360,7 +360,7 @@ module Scarpe::Webview
       if @callbacks.key?(name)
         @callbacks[name].call(*args)
       else
-        raise Scarpe::UnknownEventTypeError, "No such Webview callback: #{name.inspect}!"
+        raise Scarpe::Errors::UnknownEventTypeError, "No such Webview callback: #{name.inspect}!"
       end
     end
 

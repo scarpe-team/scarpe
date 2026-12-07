@@ -21,7 +21,7 @@ module Scarpe
       return if r.nil?
 
       unless e.empty?
-        raise Scarpe::ConnectionError, "#{@i_am}: Got error on connection(s) from IO.select! Dying!"
+        raise Scarpe::Errors::ConnectionError, "#{@i_am}: Got error on connection(s) from IO.select! Dying!"
       end
 
       !r.empty?
@@ -40,7 +40,7 @@ module Scarpe
       until written == to_write
         count = @to.write(dgram_str.byteslice(written..-1))
         if count.nil? || count == 0
-          raise Scarpe::DatagramSendError, "Something was wrong in send_datagram! Write returned #{count.inspect}!"
+          raise Scarpe::Errors::DatagramSendError, "Something was wrong in send_datagram! Write returned #{count.inspect}!"
         end
 
         written += count
@@ -70,7 +70,7 @@ module Scarpe
         new_bytes = @from.read(10)
         if new_bytes.nil?
           # This is perfectly normal, if the connection closed
-          raise Scarpe::AppShutdownError, "Got an unexpected EOF reading datagram! " +
+          raise Scarpe::Errors::AppShutdownError, "Got an unexpected EOF reading datagram! " +
             "Did the #{@i_am == :child ? "parent" : "child"} process die?"
         end
         @readbuf << new_bytes
@@ -87,7 +87,7 @@ module Scarpe
         @readbuf << new_bytes
       end
     rescue
-      raise Scarpe::AppShutdownError, "Got exception #{$!.class} when receiving datagram... #{$!.inspect}"
+      raise Scarpe::Errors::AppShutdownError, "Got exception #{$!.class} when receiving datagram... #{$!.inspect}"
     end
 
     # Read a datagram from the internal buffer and then dispatch it to the
@@ -106,7 +106,7 @@ module Scarpe
           **kwargs_hash,
         )
       elsif m_data["type"] == "create"
-        raise Scarpe::InvalidOperationError, "Parent process should never receive :create datagram!" if @i_am == :parent
+        raise Scarpe::Errors::InvalidOperationError, "Parent process should never receive :create datagram!" if @i_am == :parent
 
         @wv_display.create_display_drawable_for(m_data["class_name"], m_data["id"], m_data["properties"])
       elsif m_data["type"] == "destroy"

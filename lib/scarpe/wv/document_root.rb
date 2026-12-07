@@ -47,7 +47,7 @@ module Scarpe::Webview
           result = native_open_folder_dialog  # Same dialog, different intent
           Shoes::DisplayService.set_builtin_response(result)
         else
-          raise Scarpe::UnknownBuiltinCommandError, "Unexpected builtin command: #{cmd_name.inspect}!"
+          raise Scarpe::Errors::UnknownBuiltinCommandError, "Unexpected builtin command: #{cmd_name.inspect}!"
         end
       end
     end
