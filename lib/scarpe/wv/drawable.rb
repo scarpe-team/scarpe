@@ -13,13 +13,13 @@ module Scarpe::Webview
       def display_class_for(scarpe_class_name)
         scarpe_class = Shoes.const_get(scarpe_class_name)
         unless scarpe_class.ancestors.include?(Shoes::Linkable)
-          raise Scarpe::InvalidClassError, "Scarpe Webview can only get display classes for Shoes " +
+          raise Scarpe::Errors::InvalidClassError, "Scarpe Webview can only get display classes for Shoes " +
             "linkable drawables, not #{scarpe_class_name.inspect}!"
         end
 
         klass = Scarpe::Webview.const_get(scarpe_class_name.split("::")[-1])
         if klass.nil?
-          raise Scarpe::MissingClassError, "Couldn't find corresponding Scarpe Webview class for #{scarpe_class_name.inspect}!"
+          raise Scarpe::Errors::MissingClassError, "Couldn't find corresponding Scarpe Webview class for #{scarpe_class_name.inspect}!"
         end
 
         klass
@@ -44,7 +44,7 @@ module Scarpe::Webview
 
       @shoes_linkable_id = properties["shoes_linkable_id"] || properties[:shoes_linkable_id]
       unless @shoes_linkable_id
-        raise Scarpe::MissingAttributeError, "Could not find property shoes_linkable_id in #{properties.inspect}!"
+        raise Scarpe::Errors::MissingAttributeError, "Could not find property shoes_linkable_id in #{properties.inspect}!"
       end
 
       # Set the Shoes styles as instance variables
@@ -192,7 +192,7 @@ module Scarpe::Webview
     # @param event [String] the Scarpe drawable event name
     # @yield the block to call when the event occurs
     def bind(event, &block)
-      raise(Scarpe::MissingAttributeError, "Drawable has no linkable_id! #{inspect}") unless linkable_id
+      raise(Scarpe::Errors::MissingAttributeError, "Drawable has no linkable_id! #{inspect}") unless linkable_id
 
       DisplayService.instance.app.bind("#{linkable_id}-#{event}", &block)
     end
@@ -235,7 +235,7 @@ module Scarpe::Webview
     # @param args [Array] additional arguments that will be passed to the event in the generated JS
     # @return [String] the generated JS code
     def handler_js_code(handler_function_name, *args)
-      raise(Scarpe::MissingAttributeError, "Drawable has no linkable_id! #{inspect}") unless linkable_id
+      raise(Scarpe::Errors::MissingAttributeError, "Drawable has no linkable_id! #{inspect}") unless linkable_id
 
       js_args = ["'#{linkable_id}-#{handler_function_name}'", *args].join(", ")
       "scarpeHandler(#{js_args})"

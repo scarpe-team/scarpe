@@ -46,7 +46,7 @@ class Scarpe::Webview::SubscriptionItem < Scarpe::Webview::Drawable
     when "motion", "hover", "leave", "click", "release", "keypress", "wheel"
       # Wait for set_parent
     else
-      raise Scarpe::UnknownShoesEventAPIError, "Unknown Shoes event API: #{@shoes_api_name}!"
+      raise Scarpe::Errors::UnknownShoesEventAPIError, "Unknown Shoes event API: #{@shoes_api_name}!"
     end
   end
 
@@ -179,7 +179,7 @@ class Scarpe::Webview::SubscriptionItem < Scarpe::Webview::Drawable
     when "animate", "every", "timer"
       # These were handled in initialize(), ignore them here
     else
-      raise Scarpe::UnknownShoesEventAPIError, "Unknown Shoes event API: #{@shoes_api_name}!"
+      raise Scarpe::Errors::UnknownShoesEventAPIError, "Unknown Shoes event API: #{@shoes_api_name}!"
     end
   end
 

@@ -61,7 +61,7 @@ module Scarpe
 
       if drawable_class_name == "App"
         unless @doc_root
-          raise Scarpe::MissingDocRootError, "Webview::DocumentRoot is supposed to be created before Webview::App!"
+          raise Scarpe::Errors::MissingDocRootError, "Webview::DocumentRoot is supposed to be created before Webview::App!"
         end
 
         display_app = Scarpe::Webview::App.new(properties)
@@ -83,7 +83,7 @@ module Scarpe
       else
         display_class = Scarpe::Webview::Drawable.display_class_for(drawable_class_name)
         unless display_class < Scarpe::Webview::Drawable
-          raise Scarpe::BadDisplayClassType, "Wrong display class type #{display_class.inspect} for class name #{drawable_class_name.inspect}!"
+          raise Scarpe::Errors::BadDisplayClassType, "Wrong display class type #{display_class.inspect} for class name #{drawable_class_name.inspect}!"
         end
       end
       display_drawable = display_class.new(properties)
