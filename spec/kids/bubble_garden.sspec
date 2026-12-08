@@ -11,6 +11,13 @@ bubbles, flowers, sounds = ivar.(:@bubbles), ivar.(:@flowers), ivar.(:@sounds)
 trapped = -> { File.exist?(ENV.fetch("SPEC_TRAP_FILE")) ? File.readlines(ENV.fetch("SPEC_TRAP_FILE"), chomp: true) : [] }
 pinkish = ->(pixel) { r, g, b = pixel; r > 230 && b > g && g < 215 }
 auto = Scarpe::Native::DisplayService.instance.automation
+# Each sound plays in an afplay of its own (here a stand-in that writes a line down), which may not
+# have written yet when the spec counts: so count only once every one started has finished.
+players = []
+sounds.singleton_class.prepend(Module.new do
+  define_method(:play) { |*args| super(*args).tap { players << player if player } }
+end)
+played = -> { players.each { |process| process.join(10) }; trapped.call }
 
 # three flowers are out already, smiling, and nothing is floating yet
 assert_equal 3, flowers.size
@@ -49,10 +56,10 @@ assert_equal %w[c5 d5 e5 g5 a5], bubbles.last(5).map(&:note)
 
 # a scrolling trackpad blows the bubbles along, with one breath of wind at a time
 advance 1.2
-heard = trapped.call.size
+heard = played.call.size
 12.times { wheel(40); advance(1 / 30.0) }
 assert_equal 1, ivar.(:@wind).round, "scrolling down blows a gust to the right"
-assert_equal 1, trapped.call.size - heard, "twelve scrolls, one whoosh"
+assert_equal 1, played.call.size - heard, "twelve scrolls, one whoosh"
 
 # no sound is ever loud: every one of them peaks at a quarter of full scale or less
 %i[blow pop bloom hop giggle whoosh].each do |name|
@@ -115,10 +122,10 @@ assert_operator bubbles.size, :<=, held, "no more once the button is up"
 # the speaker in the corner turns the sound off, and on again
 click_at 924, 52
 assert sounds.muted
-heard = trapped.call.size
+heard = played.call.size
 press_key "k"
 advance 0.5
-assert_equal heard, trapped.call.size, "nothing played while the sound is off"
+assert_equal heard, played.call.size, "nothing played while the sound is off"
 click_at 924, 52
 refute sounds.muted
 
