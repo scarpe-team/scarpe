@@ -29,15 +29,16 @@ module Scarpe::Components::Calzini
           svg_height += 2 * props["curve"].to_i
         end
         h.svg(width: svg_width, height: svg_height) do
+          # The wrapper already applies left/top; the SVG uses local coordinates.
           if image_pattern_fill?(raw_fill)
             h.defs do
               h.pattern(id: pattern_id, patternUnits: "userSpaceOnUse", width: svg_width, height: svg_height) do
                 h.image(href: raw_fill, width: svg_width, height: svg_height, preserveAspectRatio: "xMidYMid slice")
               end
             end
-            attrs = { x: props["left"], y: props["top"], width: props["width"], height: props["height"], style: rect_svg_style_with_pattern(props, pattern_id) }
+            attrs = { x: 0, y: 0, width: props["width"], height: props["height"], style: rect_svg_style_with_pattern(props, pattern_id) }
           else
-            attrs = { x: props["left"], y: props["top"], width: props["width"], height: props["height"], style: rect_svg_style(props) }
+            attrs = { x: 0, y: 0, width: props["width"], height: props["height"], style: rect_svg_style(props) }
           end
           attrs[:rx] = props["curve"] if props["curve"]
 

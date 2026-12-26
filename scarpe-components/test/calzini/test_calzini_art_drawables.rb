@@ -57,14 +57,14 @@ class TestCalziniArtDrawables < Minitest::Test
 
   def test_rect_default_stroke
     assert_equal %{<div id="elt-1" style="display:none;position:absolute;top:9;left:12;width:147;height:91">} +
-      %{<svg width="147" height="91"><rect x="12" y="9" width="147" height="91" transform="rotate( 73 45)" />} +
+      %{<svg width="147" height="91"><rect x="0" y="0" width="147" height="91" transform="rotate( 73 45)" />} +
       %{</svg></div>},
       @calzini.render("rect", { "top" => "9", "left" => "12", "width" => "147", "height" => "91", "draw_context" => {}, "hidden" => true })
   end
 
   def test_rect_round_corners
     assert_equal %{<div id="elt-1" style="display:none;position:absolute;top:9;left:12;width:147;height:91">} +
-      %{<svg width="177" height="121"><rect x="12" y="9" width="147" height="91" style="stroke:red" rx="15" transform="rotate( 88 60)" />} +
+      %{<svg width="177" height="121"><rect x="0" y="0" width="147" height="91" style="stroke:red" rx="15" transform="rotate( 88 60)" />} +
       %{</svg></div>},
       @calzini.render(
         "rect",
@@ -82,9 +82,36 @@ class TestCalziniArtDrawables < Minitest::Test
 
   def test_rect_hidden
     assert_equal %{<div id="elt-1" style="display:none;position:absolute;top:4;left:7;width:20;height:17">} +
-      %{<svg width="20" height="17"><rect x="7" y="4" width="20" height="17" transform="rotate( 10 8)" />} +
+      %{<svg width="20" height="17"><rect x="0" y="0" width="20" height="17" transform="rotate( 10 8)" />} +
       %{</svg></div>},
       @calzini.render("rect", { "top" => "4", "left" => "7", "width" => "20", "height" => "17", "hidden" => true })
+  end
+
+  def test_rect_at_nonzero_position
+    origin = @calzini.render("rect", {
+      "left" => 0, "top" => 0, "width" => 50, "height" => 50,
+      "draw_context" => { "fill" => "red" },
+    })
+    positioned = @calzini.render("rect", {
+      "left" => 60, "top" => 15, "width" => 50, "height" => 50,
+      "draw_context" => { "fill" => "blue" },
+    })
+
+    assert_includes origin, 'left:0px;'
+    assert_includes origin, '<rect x="0" y="0" width="50" height="50" style="fill:red"'
+    assert_includes positioned, 'top:15px;left:60px;'
+    assert_includes positioned, '<rect x="0" y="0" width="50" height="50" style="fill:blue"'
+  end
+
+  def test_rect_image_pattern_at_nonzero_position
+    html = @calzini.render("rect", {
+      "left" => -10, "top" => 25, "width" => 40, "height" => 30,
+      "draw_context" => { "fill" => "avatar.png" },
+    })
+
+    assert_includes html, 'top:25px;left:calc(100% - 10px);'
+    assert_includes html, '<pattern id="rect-pattern-elt-1"'
+    assert_includes html, '<rect x="0" y="0" width="40" height="30" style="fill:url(#rect-pattern-elt-1)"'
   end
 
   def test_star_simple
